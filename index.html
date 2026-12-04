@@ -2316,7 +2316,7 @@ if(Object.keys(seen).length!==free.length)return null;
 isl.forEach(([x,y])=>put(x,y,"counter"));hol.forEach(([x,y])=>put(x,y,"hole"));
 const cx=W/2-.5,cy=H/2-.5,fs=free.slice().sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy)).slice(0,4);if(fs.length<4)return null;
 return{sp,spw:fs.map(([x,y])=>[x+.5,y+.5]),W,H,L}}
-const APPV=295;const CK_SP=7;try{addEventListener("DOMContentLoaded",()=>{});setTimeout(()=>{if(document.getElementById("appv"))return;const d=document.createElement("div");d.id="appv";d.textContent="v"+APPV;d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.45;pointer-events:none;z-index:50;color:#567";document.body.appendChild(d)},0)}catch(e){}const LAYC={serve:"s",dirty:"d",sink:"k",rack:"r",trash:"t",pot:"q",board:"b",icm:"m",counter:"n",hole:"h"};
+const APPV=296;const CK_SP=7;try{addEventListener("DOMContentLoaded",()=>{});setTimeout(()=>{if(document.getElementById("appv"))return;const d=document.createElement("div");d.id="appv";d.textContent="v"+APPV;d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.45;pointer-events:none;z-index:50;color:#567";document.body.appendChild(d)},0)}catch(e){}const LAYC={serve:"s",dirty:"d",sink:"k",rack:"r",trash:"t",pot:"q",board:"b",icm:"m",counter:"n",hole:"h"};
 function kLayEnc(){const out=[];for(const s of K.st){const edge=s.x===0||s.y===0||s.x===K.W-1||s.y===K.H-1,st=s.t0||s.t;if(st==="counter"&&edge)continue;let cd=st==="crate"?"c"+s.id:st==="pan"?(s.ov?"o":s.dp?"f":"p"):LAYC[st];if(!cd)continue;out.push(s.x+"."+s.y+"."+cd)}return{W:K.W,H:K.H,L:K.L,sp:K.sp.map(p=>[+p[0].toFixed(2),+p[1].toFixed(2)]),s:out.join(";")}}
 function kLayDec(lay){const W=Math.floor(cNum(lay.W,4,30)),H=Math.floor(cNum(lay.H,4,30)),IC={};for(const k in LAYC)IC[LAYC[k]]=k;const sp={};
 for(const e of String(lay.s||"").split(";")){const m=/^(\d+)\.(\d+)\.(c[a-z0-9_]+|[a-z])$/.exec(e);if(!m)continue;const x=+m[1],y=+m[2],cd=m[3];if(x>=W||y>=H)continue;let t,o={};if(cd[0]==="c"&&cd.length>1){if(!ING[cd.slice(1)])continue;t="crate";o={id:cd.slice(1)}}else if(cd==="p")t="pan";else if(cd==="o"){t="pan";o={ov:1}}else if(cd==="f"){t="pan";o={dp:1}}else{t=IC[cd];if(!t)continue}sp[x+","+y]=[t,o]}
@@ -3064,7 +3064,7 @@ const SQ=["chop","pick","drop","plate","serve","fail","trash","wash","dash","err
 for(const e of(Array.isArray(d.f)?d.f:[]).slice(0,40)){if(!Array.isArray(e)||!KFX0[e[0]]||!Array.isArray(e[1])||(e[2]&&e[2]===c.me))continue;try{KFX0[e[0]](...e[1].slice(0,6))}catch(x){}}
 const mm=d.ms&&d.ms[c.me];if(Array.isArray(mm)&&mm[0]!==K.lmid){K.lmid=mm[0];if(!(K.aseq&&performance.now()-(K.apt||0)<1500)){K.msg=String(mm[1]||"").slice(0,60);K.mt=2.2}}
 {const ak=d.ak&&typeof d.ak==="object"?d.ak[c.me]:undefined;if(K.aseq&&(typeof ak!=="number"||ak<K.aseq)&&performance.now()-(K.apt||0)<1500)return}
-if(Array.isArray(d.fl)){const F={};for(const e of d.fl.slice(0,16)){if(!Array.isArray(e)||typeof e[0]!=="string"||!/^\d{1,2},\d{1,2}$/.test(e[0]))continue;const it=itD(e[1]);if(it&&it.k!=="plate")F[e[0]]=it}K.fl=F}
+if(Array.isArray(d.fl)){const F={};for(const e of d.fl.slice(0,16)){if(!Array.isArray(e)||typeof e[0]!=="string"||!/^\d{1,2},\d{1,2}$/.test(e[0]))continue;const it=itD(e[1]);if(it)F[e[0]]=it}K.fl=F}
 K.score=cNum(d.sc,0,1e7);K.served=cNum(d.sv,0,99);K.spawned=cNum(d.sp,0,99);K.rack=cNum(d.rk,0,99);K.dirty=cNum(d.dr,0,99);K.sinkd=cNum(d.sd,0,99);K.wp=cNum(d.wp,0,1);
 const old={};for(const o of K.orders)old[o.id]=o;K.orders=(Array.isArray(d.o)?d.o:[]).filter(o=>Array.isArray(o)&&DISH[o[1]]).slice(0,12).map(([id,dish,age])=>({id,dish,age:cNum(age,0,OLIFE),shown:old[id]?old[id].shown:false}));
 if(Array.isArray(d.sk))K.ids.forEach((id,i)=>K.stock[id]=cNum(d.sk[i],0,9999));
@@ -3115,7 +3115,11 @@ function crkDust(k,cols,n,sp){const[a,b]=k.split(",").map(Number);kDots(a*KT+KT/
 function crkSpawn(hk){const W=K.W,H=K.H,G=K.grid,[hx,hy]=hk.split(",").map(Number),ppl=[];if(!K.myFall)ppl.push([K.x,K.y]);else ppl.push([K.myFall.sx,K.myFall.sy]);for(const p of K.pl||[]){if(!p.on||p.left)continue;ppl.push(p.fall?[p.fall.sx,p.fall.sy]:[p.x,p.y])}
 const c=[];for(let x=1;x<W-1;x++)for(let y=1;y<H-1;y++){const k=x+","+y;if(G[k]||(K.crk&&K.crk[k])||(K.fl&&K.fl[k]))continue;if(Math.abs(x-hx)+Math.abs(y-hy)<3)continue;const cx=x*KT+KT/2,cy=y*KT+KT/2;if(ppl.some(([px,py])=>Math.abs(px-cx)<KT&&Math.abs(py-cy)<KT))continue;c.push([cx,cy])}
 if(!c.length){const s=(K.sp||[[2.5,2.5]])[0];return[s[0]*KT,s[1]*KT]}return c[Math.floor(Math.random()*c.length)]}
-function crkFall(p,k){const[tx,ty]=k.split(",").map(Number),hx=tx*KT+KT/2,hy=ty*KT+KT/2,[sx,sy]=crkSpawn(k),f={t:CRK_RES,hx,hy,sx,sy,id:(K.fid=(K.fid||0)+1)};
+// 들고 있던 것(음식은 접시째)을 구멍 근처 빈 바닥에 내려놓기
+function crkDrop(p,k){const h=p?p.hold:K.hold;if(!h)return;const fl=K.fl||(K.fl={});if(Object.keys(fl).length>=16)return;const[tx,ty]=k.split(",").map(Number),ppl=kPeople(),c=[];
+for(let x=0;x<K.W;x++)for(let y=0;y<K.H;y++){const q=x+","+y;if(q===k||K.grid[q]||fl[q]||(K.crk&&K.crk[q]))continue;const cx=x*KT+KT/2,cy=y*KT+KT/2;if(ppl.some(o=>Math.abs(o.x-cx)<KT*.6&&Math.abs(o.y-cy)<KT*.6))continue;c.push([Math.hypot(x-tx,y-ty),q,cx,cy])}
+if(!c.length)return;c.sort((a,b)=>a[0]-b[0]);const[,q,cx,cy]=c[0];fl[q]=h;if(p){p.hold=null}else{K.hold=null;kmsg(h.k==="plate"?"들고 있던 접시를 근처 바닥에 내려놓았어요":"들고 있던 것을 근처 바닥에 내려놓았어요")}try{kFly(emOf(h),tx*KT+KT/2,ty*KT+KT/2-10,cx,cy);sfx.drop()}catch(e){}}
+function crkFall(p,k){crkDrop(p,k);const[tx,ty]=k.split(",").map(Number),hx=tx*KT+KT/2,hy=ty*KT+KT/2,[sx,sy]=crkSpawn(k),f={t:CRK_RES,hx,hy,sx,sy,id:(K.fid=(K.fid||0)+1)};
 if(!p){K.myFall=f;K.x=hx;K.y=hy;K.dash=0;K.moving=false;K.chop=false;crkSnd("fall")}else p.fall=f}
 function crkBreak(k){const c=K.crk[k];c.s=2;c.bt=1;c.hm=0;c.ht=0;c.rt=K.crkMan?0:CRK_RES;crkSnd("br");crkDust(k,["#c49a6c","#8a5a33","#5a3a22","#e7d9b8"],14,80);
 if(!K.myFall&&!K.spw&&crkTile(K.x,K.y)===k)crkFall(null,k);for(const p of K.pl||[])if(p.on&&!p.left&&!p.fall&&crkTile(p.x,p.y)===k)crkFall(p,k);
