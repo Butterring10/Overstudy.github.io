@@ -2295,7 +2295,7 @@ let CK=null,K=null;
 const keyOf=a=>a.slice().sort().join("|"),tokOf=it=>it.id+":"+it.st,pan_=()=>S.me.pantry||(S.me.pantry={}),stIdx=()=>csOf(curCat());
 function needOf(si,n){const st=stg(si),r={},NN=n||st.total;for(const d of st.menus){const c={};for(const t of DISH[d].t){const id0=t.split(":")[0];for(const id of(ING[id0].cb||[id0]))c[id]=(c[id]||0)+1}for(const id in c)r[id]=Math.max(r[id]||0,c[id]*NN)}const mu=si>=3?2:si===2?1.5:1;for(const id in r)r[id]=Math.ceil(r[id]*mu*1.5);return r}
 async function saveMe(){const m=S.me,ref=db.doc("students/"+m.cls+"_"+m.sid),d={coins:m.coins,points:m.points,gems:m.gems||0,pantry:m.pantry||{},cookStage:m.cookStage||0,cookCats:m.cookCats||{},ckx:Math.max(0,Math.floor(+m.ckx||0)),plans:m.plans||{},study:m.study||{},room:m.room||null,fq:m.fq||{}};let err="";
-try{await ref.update(d)}catch(e){err=String(e&&e.message||e);try{await ref.set(JSON.parse(JSON.stringify(m)));err=""}catch(e2){err=String(e2&&e2.message||e2)}}
+try{await ref.update(d)}catch(e){err=String(e&&e.message||e);try{await ref.set(noCs(JSON.parse(JSON.stringify(m))));err=""}catch(e2){err=String(e2&&e2.message||e2)}}
 if(!err){try{const g=await ref.get(),v=g.exists&&g.data(),pa=(v&&v.pantry)||{},mp=m.pantry||{},same=v&&v.coins===m.coins&&[...new Set([...Object.keys(pa),...Object.keys(mp)])].every(k=>(pa[k]||0)===(mp[k]||0));if(!same)console.warn("saveMe: 저장 확인 값이 달라요",v)}catch(e){}}
 return err}
 function ckSave(){saveMe().catch(()=>{})}
@@ -2413,7 +2413,7 @@ isl.forEach(([x,y])=>put(x,y,"counter"));hol.forEach(([x,y])=>put(x,y,"hole"));
 let fs;if(SPL){const nr=(lo,hi)=>{const cx=(lo+hi)/2,cy=H/2-.5;return free.filter(([x,y])=>x>=lo&&x<=hi&&!rsv[x+","+y]).sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy)).slice(0,2)},a=nr(1,D-1),b=nr(D+1,W-2);if(a.length<2||b.length<2)return null;fs=[a[0],b[0],a[1],b[1]]}
 else{const cx=W/2-.5,cy=H/2-.5;fs=free.slice().sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy)).slice(0,4)}if(fs.length<4)return null;
 return{sp,spw:fs.map(([x,y])=>[x+.5,y+.5]),W,H,L,ptl}}
-const APPV=314;const CK_SP=7;try{addEventListener("DOMContentLoaded",()=>{});setTimeout(()=>{if(document.getElementById("appv"))return;const d=document.createElement("div");d.id="appv";d.textContent="v"+APPV;d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.45;pointer-events:none;z-index:50;color:#567";document.body.appendChild(d)},0)}catch(e){}const LAYC={serve:"s",dirty:"d",sink:"k",rack:"r",trash:"t",pot:"q",board:"b",icm:"m",counter:"n",hole:"h",pwall:"w"};
+const APPV=315;const CK_SP=7;try{addEventListener("DOMContentLoaded",()=>{});setTimeout(()=>{if(document.getElementById("appv"))return;const d=document.createElement("div");d.id="appv";d.textContent="v"+APPV;d.style.cssText="position:fixed;right:6px;bottom:4px;font-size:11px;opacity:.45;pointer-events:none;z-index:50;color:#567";document.body.appendChild(d)},0)}catch(e){}const LAYC={serve:"s",dirty:"d",sink:"k",rack:"r",trash:"t",pot:"q",board:"b",icm:"m",counter:"n",hole:"h",pwall:"w"};
 function kLayEnc(){const out=[];for(const s of K.st){const edge=s.x===0||s.y===0||s.x===K.W-1||s.y===K.H-1,st=s.t0||s.t;if(st==="counter"&&edge)continue;let cd=st==="crate"?"c"+s.id:st==="pan"?(s.ov?"o":s.dp?"f":"p"):LAYC[st];if(!cd)continue;out.push(s.x+"."+s.y+"."+cd)}return{W:K.W,H:K.H,L:K.L,sp:K.sp.map(p=>[+p[0].toFixed(2),+p[1].toFixed(2)]),s:out.join(";"),pt:K.ptl?K.ptl.map(p=>[p.x,p.y]):null}}
 function kLayDec(lay){const W=Math.floor(cNum(lay.W,4,30)),H=Math.floor(cNum(lay.H,4,30)),IC={};for(const k in LAYC)IC[LAYC[k]]=k;const sp={};
 for(const e of String(lay.s||"").split(";")){const m=/^(\d+)\.(\d+)\.(c[a-z0-9_]+|[a-z])$/.exec(e);if(!m)continue;const x=+m[1],y=+m[2],cd=m[3];if(x>=W||y>=H)continue;let t,o={};if(cd[0]==="c"&&cd.length>1){if(!ING[cd.slice(1)])continue;t="crate";o={id:cd.slice(1)}}else if(cd==="p")t="pan";else if(cd==="o"){t="pan";o={ov:1}}else if(cd==="f"){t="pan";o={dp:1}}else{t=IC[cd];if(!t)continue}sp[x+","+y]=[t,o]}
@@ -3986,7 +3986,8 @@ if(on)m.equip={...oe,tool:""};else{if(!ow){if(og<i.g)return alert("보석이 부
 try{await db.doc("students/"+m.cls+"_"+m.sid).update({gems:m.gems||0,items:m.items,equip:m.equip})}catch(e){m.gems=og;m.items=oi;m.equip=oe;alert("저장하지 못했어요.")}
 tShop()}
 // ---- 코인 안전 저장: 교사가 준 코인이 오래된 값으로 덮어써지지 않게 변화량만 더해서 저장해요 ----
-function coinRef(r,p){if(!/^students\//.test(p))return r;const w=Object.create(r);w.get=()=>r.get();w.set=(d)=>r.set(d);w.delete=()=>r.delete();
+const noCs=d=>{if(d&&typeof d==="object"&&"_cs" in d){d={...d};delete d._cs}return d};/* _cs는 이 화면에서만 쓰는 값이라 저장·불러오기에서 빼요 */
+function coinRef(r,p){if(!/^students\//.test(p))return r;const w=Object.create(r);w.get=async()=>{const g=await r.get();if(!g||!g.exists)return g;const x=g.data();if(!x||typeof x!=="object"||!("_cs" in x))return g;const y=noCs(x);return{exists:true,id:g.id,data:()=>dc(y)}};w.set=async(d)=>{d=noCs(d);await r.set(d);const m=S.me;if(d&&typeof d.coins==="number"&&m&&p==="students/"+m.cls+"_"+m.sid)m._cs=d.coins};w.delete=()=>r.delete();
 w.update=async(o)=>{const m=S.me;if(o&&typeof o.coins==="number"&&m&&p==="students/"+m.cls+"_"+m.sid){let cur;try{cur=await r.get()}catch(e){cur=null}
 const fresh=cur&&cur.exists?Number(dc(cur.data()).coins):NaN;if(Number.isFinite(fresh)){const base=typeof m._cs==="number"?m._cs:fresh,nc=Math.max(0,fresh+(o.coins-base));o={...o,coins:nc};await r.update(o);m.coins=nc;m._cs=nc;return}}
 await r.update(o);if(o&&typeof o.coins==="number"&&S.me&&p==="students/"+S.me.cls+"_"+S.me.sid)S.me._cs=o.coins};return w}
